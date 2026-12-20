@@ -1,20 +1,20 @@
 
-# Python cache
+## Python cache
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
 
-# Virtual environments
+## Virtual environments
 .venv/
 venv/
 env/
 ENV/
 
-# Jupyter Notebook
+## Jupyter Notebook
 .ipynb_checkpoints/
 
-# Dataset
+## Dataset
 dataset/
 data/
 BreaKHis_v1/
@@ -22,49 +22,40 @@ BreaKHis_v1/
 *.tar.gz
 *.zip
 
-# Large trained models
-models/*.keras
-models/*.h5
-models/*.hdf5
-models/*.pt
-models/*.pth
-models/*.onnx
-*.ckpt
-
-# Training checkpoints
+## Training checkpoints
 checkpoints/
 logs/
 runs/
 
-# Environment variables and secrets
+## Environment variables and secrets
 .env
 .env.*
 !.env.example
 
-# Python packaging
+## Python packaging
 build/
 dist/
 *.egg-info/
 
-# IDE settings
+## IDE settings
 .vscode/
 .idea/
 
-# Operating system files
+## Operating system files
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Temporary files
+## Temporary files
 temp/
 tmp/
 *.tmp
 *.log
 
-# Testing and coverage
+## Testing and coverage
 .pytest_cache/
 .coverage
 htmlcov/
 
-# Streamlit secrets
+## Streamlit secrets
 .streamlit/secrets.toml
