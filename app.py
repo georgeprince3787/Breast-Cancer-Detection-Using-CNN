@@ -1,9 +1,6 @@
-from pathlib import Path
-
 import matplotlib.pyplot as plt
-import pandas as pd
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from src.explainability import make_gradcam_heatmap, overlay_heatmap
 from src.prediction import load_model, load_prediction_config, predict_image
@@ -74,10 +71,13 @@ def show_prediction(model):
         return
 
     try:
+        uploaded_file.seek(0)
         image = Image.open(uploaded_file)
         image.verify()
+        uploaded_file.seek(0)
         image = Image.open(uploaded_file)
-    except Exception:
+        image = ImageOps.exif_transpose(image).convert("RGB")
+    except (UnidentifiedImageError, OSError, ValueError):
         st.error("The uploaded file is not a valid readable image.")
         return
 
@@ -86,7 +86,11 @@ def show_prediction(model):
         st.subheader("Image preview")
         st.image(image, use_container_width=True)
 
-    config = load_prediction_config()
+    try:
+        config = load_prediction_config()
+    except (OSError, ValueError) as error:
+        st.error(f"Could not read the preprocessing configuration: {error}")
+        return
     class_names = config.get("class_names", ["benign", "malignant"])
 
     try:
@@ -108,23 +112,46 @@ def show_prediction(model):
         )
 
         st.subheader("Class probabilities")
-        probability_frame = pd.DataFrame(
-            {"Class": list(probability_map.keys()), "Probability": list(probability_map.values())}
-        ).set_index("Class")
-        st.bar_chart(probability_frame)
+        classes = list(probability_map.keys())
+        percentages = [value * 100 for value in probability_map.values()]
+        fig, axis = plt.subplots(figsize=(6, 3.5))
+        try:
+            bars = axis.bar(classes, percentages, color=["#4c9f70", "#dc6b6b"])
+            axis.set_ylim(0, 100)
+            axis.set_ylabel("Probability (%)")
+            axis.set_xlabel("Class")
+            axis.set_title("Predicted class probabilities")
+            axis.grid(axis="y", linestyle="--", alpha=0.35)
+            axis.set_axisbelow(True)
+            for bar, value in zip(bars, percentages):
+                axis.annotate(
+                    f"{value:.1f}%",
+                    (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+                    ha="center",
+                    va="bottom",
+                    xytext=(0, 4),
+                    textcoords="offset points",
+                )
+            fig.tight_layout()
+            st.pyplot(fig)
+        finally:
+            plt.close(fig)
 
     st.subheader("Explainability")
     try:
         heatmap = make_gradcam_heatmap(model, processed)
-        heatmap_overlay = overlay_heatmap(processed, heatmap)
+        heatmap_overlay = overlay_heatmap(image, heatmap)
 
         heat_column, overlay_column = st.columns(2)
         with heat_column:
             st.write("Grad-CAM heatmap")
-            fig, axis = plt.subplots()
-            axis.imshow(heatmap, cmap="jet")
-            axis.axis("off")
-            st.pyplot(fig)
+            fig, axis = plt.subplots(figsize=(5, 5))
+            try:
+                axis.imshow(heatmap, cmap="jet")
+                axis.axis("off")
+                st.pyplot(fig)
+            finally:
+                plt.close(fig)
         with overlay_column:
             st.write("Original and Grad-CAM overlay")
             st.image(heatmap_overlay, use_container_width=True)
@@ -160,8 +187,10 @@ def show_project_information():
         """
     )
     st.subheader("Model details")
-    config = load_prediction_config()
-    st.json(config)
+    try:
+        st.json(load_prediction_config())
+    except (OSError, ValueError) as error:
+        st.error(f"Could not read the preprocessing configuration: {error}")
 
 
 def show_disclaimer():

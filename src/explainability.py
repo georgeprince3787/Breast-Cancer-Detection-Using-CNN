@@ -116,13 +116,23 @@ def make_gradcam_heatmap(
                 predictions = x
 
         if predictions.shape[-1] == 1:
-            target = predictions[:, 0]
+            malignant_score = predictions[:, 0]
+            target_index = (
+                pred_index
+                if pred_index is not None
+                else int(malignant_score[0].numpy() >= 0.5)
+            )
+            if target_index not in (0, 1):
+                raise ValueError("For a binary sigmoid model, pred_index must be 0 or 1.")
+            target = malignant_score if target_index == 1 else 1 - malignant_score
         else:
             target_index = (
                 pred_index
                 if pred_index is not None
                 else int(tf.argmax(predictions[0]).numpy())
             )
+            if target_index < 0 or target_index >= predictions.shape[-1]:
+                raise ValueError("pred_index is outside the model's output range.")
             target = predictions[:, target_index]
 
     gradients = tape.gradient(target, conv_outputs)
