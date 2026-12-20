@@ -1,15 +1,70 @@
+
+# Python cache
 __pycache__/
-.ipynb_checkpoints/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
 .venv/
 venv/
 env/
-*.pyc
+ENV/
 
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Dataset
 dataset/
 data/
+BreaKHis_v1/
+*.tar
+*.tar.gz
+*.zip
+
+# Large trained models
 models/*.keras
 models/*.h5
-outputs/
+models/*.hdf5
+models/*.pt
+models/*.pth
+models/*.onnx
+*.ckpt
 
+# Training checkpoints
+checkpoints/
+logs/
+runs/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.log
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Streamlit secrets
+.streamlit/secrets.toml
