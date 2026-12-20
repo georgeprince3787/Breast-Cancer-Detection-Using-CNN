@@ -1,0 +1,12 @@
+{
+  "class_names": [
+    "benign",
+    "malignant"
+  ],
+  "image_size": [
+    224,
+    224
+  ],
+  "batch_size": 32,
+  "model_architecture": "efficientnetb0"
+}
